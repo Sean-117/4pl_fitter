@@ -1,0 +1,160 @@
+﻿<!-- File: MainWindow.xaml -->
+<Window x:Class="MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:oxy="http://oxyplot.org/wpf"
+        xmlns:wpfMath="clr-namespace:WpfMath.Controls;assembly=WpfMath"
+        Title="4PL Fitting"
+        Width="1000"
+        Height="600">
+
+    <Grid Margin="10">
+        <Grid.ColumnDefinitions>
+            <!-- 左侧控制区 -->
+            <ColumnDefinition Width="260"/>
+            <!-- 右侧图形区 -->
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ================================================= -->
+        <!-- 左侧控制区 -->
+        <!-- ================================================= -->
+        <StackPanel Grid.Column="0"
+            Margin="0,0,10,0">
+
+            <!-- ================== 数据与拟合操作 ================== -->
+            <Button Content="加载 CSV"
+            Click="OnLoadData"
+            Margin="0,0,0,8"/>
+
+            <Button Content="进行 4PL LM 拟合"
+            Click="OnFit"
+            Margin="0,0,0,6"/>
+
+            <!-- ================== 拟合结果（参数 + 统计） ================== -->
+            <GroupBox Header="拟合结果"
+              Margin="0,0,0,14">
+                <Grid Margin="6">
+
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- ======== 参数 ======== -->
+                    <StackPanel Grid.Column="0">
+
+                        <TextBlock Text="参数"
+                           FontWeight="Bold"
+                           Margin="0,0,0,6"/>
+
+                        <TextBlock Text="A (Bottom)" />
+                        <TextBox Text="{Binding A, StringFormat=F4}"
+                         IsReadOnly="True"/>
+
+                        <TextBlock Text="B (Slope)" />
+                        <TextBox Text="{Binding B, StringFormat=F4}"
+                         IsReadOnly="True"/>
+
+                        <TextBlock Text="C (EC50 / IC50)" />
+                        <TextBox Text="{Binding C, StringFormat=F4}"
+                         IsReadOnly="True"/>
+
+                        <TextBlock Text="D (Top)" />
+                        <TextBox Text="{Binding D, StringFormat=F4}"
+                         IsReadOnly="True"/>
+
+                    </StackPanel>
+
+                    <!-- ======== 统计指标 ======== -->
+                    <StackPanel Grid.Column="1"
+                        Margin="12,0,0,0">
+
+                        <TextBlock Text="统计学评价"
+                           FontWeight="Bold"
+                           Margin="0,0,0,6"/>
+
+                        <TextBlock Text="R²" />
+                        <TextBox Text="{Binding R2, StringFormat=F4}" IsReadOnly="True" Margin="0,0,0,4"/>
+
+                        <TextBlock Text="Adj‑R²" />
+                        <TextBox Text="{Binding AdjustedR2, StringFormat=F4}" IsReadOnly="True" Margin="0,0,0,4"/>
+
+                        <TextBlock Text="AIC" />
+                        <TextBox Text="{Binding AIC, StringFormat=F2}" IsReadOnly="True" Margin="0,0,0,4"/>
+
+                        <TextBlock Text="RMSE" />
+                        <TextBox Text="{Binding RMSE, StringFormat=F4}" IsReadOnly="True" Margin="0,0,0,4"/>
+
+                    </StackPanel>
+
+                </Grid>
+            </GroupBox>
+
+            <!-- ================== 坐标轴与缩放控制 ================== -->
+            <GroupBox Header="坐标轴缩放控制"
+              Margin="0,0,0,12">
+                <StackPanel>
+
+                    <TextBlock Text="X 轴缩放" />
+                    <Slider Minimum="0.1"
+                    Maximum="10"
+                    Value="1"
+                    ValueChanged="OnXScaleChanged"/>
+
+                    <CheckBox Content="X 轴使用对数刻度"
+                      IsChecked="True"
+                      Margin="0,6,0,8"
+                      Checked="OnAxisModeChanged"
+                      Unchecked="OnAxisModeChanged"/>
+
+                    <Separator />
+
+                    <TextBlock Text="Y 轴缩放" />
+                    <Slider Minimum="0.1"
+                    Maximum="10"
+                    Value="1"
+                    ValueChanged="OnYScaleChanged"/>
+
+                    <CheckBox Content="Y 轴使用对数刻度"
+                      IsChecked="False"
+                      Margin="0,6,0,0"
+                      Checked="OnAxisModeChanged"
+                      Unchecked="OnAxisModeChanged"/>
+
+                </StackPanel>
+            </GroupBox>
+
+            <!-- ================== 状态栏 ================== -->
+            <TextBlock Text="{Binding Status}"
+               Margin="0,12,0,0"
+               Foreground="DarkGreen"
+               TextWrapping="Wrap"/>
+
+        </StackPanel>
+
+        <!-- ================================================= -->
+        <!-- ✅ 右侧图区：PlotView + LaTeX 覆盖（关键修改） -->
+        <!-- ================================================= -->
+        <Grid Grid.Column="1">
+
+            <!-- OxyPlot 图表 -->
+            <oxy:PlotView x:Name="PlotView"
+              Model="{Binding PlotModel}"
+              Controller="{Binding PlotController}"
+              MouseMove="PlotView_MouseMove"/>
+
+            <!-- LaTeX 公式覆盖层 -->
+            <wpfMath:FormulaControl
+                x:Name="EqFormula"
+                FontSize="18"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Top"
+                Margin="70,60,0,0"
+                Background="White"
+                Padding="8" />
+
+        </Grid>
+
+    </Grid>
+</Window>
